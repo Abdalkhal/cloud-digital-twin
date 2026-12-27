@@ -1,0 +1,47 @@
+# Whole system on one machine: `docker compose up --build`, then open http://localhost:8000
+services:
+  mosquitto:            # MQTT message broker (device <-> cloud)
+    image: eclipse-mosquitto:2.0.20
+    ports: ["1883:1883"]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  influxdb:             # time-series database for all telemetry
+    image: influxdb:2.7.11
+    ports: ["8086:8086"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:-twin-admin-pass}
+      DOCKER_INFLUXDB_INIT_ORG: digital-twin
+      DOCKER_INFLUXDB_INIT_BUCKET: telemetry
+      DOCKER_INFLUXDB_INIT_RETENTION: 7d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:-dev-token-change-me}
+    volumes:
+      - influx-data:/var/lib/influxdb2
+    restart: unless-stopped
+
+  backend:              # digital twin engine + AI + API + dashboard
+    build: { context: ., dockerfile: backend/Dockerfile }
+    ports: ["8000:8000"]
+    environment:
+      MQTT_HOST: mosquitto
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-dev-token-change-me}
+      INFLUX_ORG: digital-twin
+      INFLUX_BUCKET: telemetry
+      CONTROL_TOKEN: ${CONTROL_TOKEN:-}   # set to make the dashboard view-only without the key
+    depends_on: [mosquitto, influxdb]
+    restart: unless-stopped
+
+  simulator:            # the "physical" motors on the factory floor
+    build: { context: ., dockerfile: simulator/Dockerfile }
+    environment:
+      MQTT_HOST: mosquitto
+      TICK_SECONDS: ${TICK_SECONDS:-1}
+    depends_on: [mosquitto]
+    restart: unless-stopped
+
+volumes:
+  influx-data:

@@ -1,0 +1,56 @@
+# Runs on the EC2 instance in /opt/twin. Values come from /opt/twin/.env, written at boot
+# from SSM Parameter Store. MQTT goes to AWS IoT Core (TLS 8883, X.509 client certificates).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  influxdb:
+    image: influxdb:2.7.11
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: digital-twin
+      DOCKER_INFLUXDB_INIT_BUCKET: telemetry
+      DOCKER_INFLUXDB_INIT_RETENTION: 7d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+    volumes:
+      - influx-data:/var/lib/influxdb2
+    logging: *logging
+    restart: unless-stopped
+
+  backend:
+    image: ${REGISTRY}/digital-twin-backend:latest
+    ports: ["80:8000"]
+    environment:
+      MQTT_HOST: ${IOT_ENDPOINT}
+      MQTT_PORT: "8883"
+      MQTT_CLIENT_ID: twin-backend
+      MQTT_CERT_DIR: /certs
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: digital-twin
+      INFLUX_BUCKET: telemetry
+      CONTROL_TOKEN: ${CONTROL_TOKEN}
+    volumes:
+      - ./certs/backend:/certs:ro
+    depends_on: [influxdb]
+    logging: *logging
+    restart: unless-stopped
+
+  simulator:
+    image: ${REGISTRY}/digital-twin-simulator:latest
+    environment:
+      MQTT_HOST: ${IOT_ENDPOINT}
+      MQTT_PORT: "8883"
+      MQTT_CLIENT_ID: factory-simulator
+      MQTT_CERT_DIR: /certs
+      TICK_SECONDS: ${TICK_SECONDS:-1}
+    volumes:
+      - ./certs/simulator:/certs:ro
+    logging: *logging
+    restart: unless-stopped
+
+volumes:
+  influx-data:

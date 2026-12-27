@@ -1,0 +1,26 @@
+{
+ "state_after_48h": {
+  "MTR-101": {
+   "true_wear": 0.062,
+   "estimated_wear": 0.094
+  },
+  "MTR-102": {
+   "true_wear": 0.392,
+   "estimated_wear": 0.383
+  },
+  "MTR-103": {
+   "true_wear": 0.666,
+   "estimated_wear": 0.666
+  }
+ },
+ "start": {
+  "wear_est": 0.6656,
+  "cooling_factor": 1.1,
+  "load": 0.803,
+  "ambient": 25.6
+ },
+ "current_conditions_ttf_h": 200,
+ "scenario_ttf_h": 34,
+ "scenario_peak_temp_c": 150.9,
+ "scenario_after_repair_ttf_h": 233
+}

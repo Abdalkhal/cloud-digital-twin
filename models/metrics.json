@@ -1,0 +1,105 @@
+{
+  "trained_at": "2026-10-26 18:24:23",
+  "training_runs": 300,
+  "samples": {
+    "train": 109845,
+    "test": 27815
+  },
+  "rul_cap_hours": 1500,
+  "wear": {
+    "mae": 0.027263427219099964,
+    "r2": 0.9816906672994707
+  },
+  "rul": {
+    "mae_hours": 145.0494620428476,
+    "rmse_hours": 218.4393152388546,
+    "r2": 0.8202583605598307,
+    "mae_hours_last_300h": 54.794737352536735
+  },
+  "anomaly": {
+    "false_alarm_rate": 0.008706215833164608,
+    "detection_rate_degraded": 0.9651531151003168,
+    "detection_rate_new_faults": 0.7491554054054054,
+    "features": [
+      "vib_excess",
+      "thermal_residual",
+      "rpm_drop",
+      "current_excess"
+    ]
+  },
+  "feature_importance": [
+    {
+      "feature": "vib_mean",
+      "importance": 0.74
+    },
+    {
+      "feature": "temp_rise",
+      "importance": 0.46
+    },
+    {
+      "feature": "temp_slope",
+      "importance": 0.07
+    },
+    {
+      "feature": "thermal_residual",
+      "importance": 0.06
+    },
+    {
+      "feature": "rpm_drop",
+      "importance": 0.05
+    },
+    {
+      "feature": "vib_excess",
+      "importance": 0.04
+    },
+    {
+      "feature": "load_mean",
+      "importance": 0.02
+    },
+    {
+      "feature": "current_excess",
+      "importance": 0.02
+    },
+    {
+      "feature": "rpm_mean",
+      "importance": 0.01
+    },
+    {
+      "feature": "ambient_mean",
+      "importance": 0.01
+    },
+    {
+      "feature": "current_mean",
+      "importance": 0.01
+    },
+    {
+      "feature": "vib_std",
+      "importance": 0.0
+    },
+    {
+      "feature": "temp_mean",
+      "importance": 0.0
+    },
+    {
+      "feature": "vib_slope",
+      "importance": 0.0
+    }
+  ],
+  "features": [
+    "vib_mean",
+    "vib_std",
+    "vib_slope",
+    "vib_excess",
+    "temp_mean",
+    "temp_rise",
+    "temp_slope",
+    "thermal_residual",
+    "current_mean",
+    "current_excess",
+    "rpm_mean",
+    "rpm_drop",
+    "load_mean",
+    "ambient_mean"
+  ],
+  "window_hours": 12
+}

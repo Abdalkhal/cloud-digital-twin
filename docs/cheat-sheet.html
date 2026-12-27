@@ -1,0 +1,235 @@
+<title>Digital Twin Cheat Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: one A4 sheet on a grey desk. Header band, a five-step data-flow strip, then two newspaper columns of short sections. Same palette and faces as the slide deck. */
+:root{
+  --desk:#dfe2e0; --paper:#ffffff; --ink:#1c2225; --muted:#4a5559; --line:#d3d8d6; --panel:#eef0ee;
+  --accent:#1f5fa8; --accent-soft:#e3ecf7; --warn:#8a5a00; --crit:#b42318;
+  --display:'Barlow Semi Condensed','Arial Narrow',Arial,sans-serif;
+  --body:'Barlow',Arial,Helvetica,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#101416; --paper:#1c2225; --ink:#eef0ee; --muted:#b2bbbd; --line:#3a4448; --panel:#252d31;
+  --accent:#7fb0ec; --accent-soft:#22344a; --warn:#e3b341; --crit:#f47067; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --desk:#101416; --paper:#1c2225; --ink:#eef0ee; --muted:#b2bbbd; --line:#3a4448; --panel:#252d31;
+  --accent:#7fb0ec; --accent-soft:#22344a; --warn:#e3b341; --crit:#f47067; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font-family:var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+.sheet{max-width:210mm;margin:0 auto;background:var(--paper);padding:30px 34px 24px;font-size:11.4px;line-height:1.38;
+  box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:12px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+p,ul,ol{margin:0}
+ul,ol{padding-left:16px}
+li+li{margin-top:2px}
+b{font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+
+header{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;padding-bottom:10px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:30px;font-weight:700;line-height:1.05;margin-top:2px}
+.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.team{text-align:right;font-size:10.5px;color:var(--muted);line-height:1.4}
+.team b{color:var(--ink)}
+
+.lead{background:var(--accent-soft);padding:9px 12px;border-radius:4px;font-size:12.2px;line-height:1.42}
+.lead b{color:var(--accent)}
+
+.flow h2,.cols h2{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;display:flex;gap:6px;align-items:baseline}
+.flow ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:step}
+.flow li{margin:0;position:relative;background:var(--panel);border-radius:4px;padding:6px 8px;counter-increment:step;font-size:10.6px;line-height:1.3;color:var(--muted)}
+.flow li::before{content:counter(step);font-family:var(--display);font-weight:700;color:var(--accent);margin-right:4px}
+.flow li strong{font-family:var(--display);font-weight:600;color:var(--ink);font-size:12px}
+.flow li+li::after{content:"";position:absolute;left:-12px;top:50%;border:5px solid transparent;border-left:6px solid var(--accent);transform:translateY(-50%)}
+.flow .note{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+.cols{column-count:2;column-gap:26px;column-rule:1px solid var(--line)}
+.cols section{break-inside:avoid;padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid var(--line)}
+.cols section:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.cols p+p,.cols p+ul,.cols ul+p,.cols table+p,.cols p+table{margin-top:4px}
+.tag{font-family:var(--display);font-weight:500;font-size:11px;color:var(--muted)}
+
+table{width:100%;border-collapse:collapse;font-size:10.8px}
+th{font-family:var(--display);font-weight:600;text-align:left;color:var(--muted);font-size:10.5px;border-bottom:1px solid var(--ink);padding:2px 6px 2px 0}
+td{border-bottom:1px solid var(--line);padding:2.5px 6px 2.5px 0;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent);font-weight:600}
+
+.chip{display:inline-block;font-family:var(--display);font-weight:600;font-size:10px;padding:0 5px;border-radius:3px;border:1px solid currentColor;line-height:1.35}
+.ok{color:var(--muted)} .warn{color:var(--warn)} .crit{color:var(--crit)}
+
+.qa dt{font-weight:600}
+.qa dd{margin:0 0 3px 0;color:var(--muted)}
+.qa{margin:0}
+
+.figures{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;border-top:2px solid var(--ink);padding-top:8px}
+.figures div{display:flex;flex-direction:column;gap:1px}
+.figures strong{font-family:var(--display);font-weight:700;font-size:17px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+.figures span{font-size:9.6px;color:var(--muted);line-height:1.2}
+footer{font-size:9.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:700px){
+  .sheet{padding:20px 16px;font-size:13px}
+  .team{text-align:left}
+  .cols{column-count:1}
+  .flow ol{grid-template-columns:1fr;gap:12px}
+  .flow li+li::after{left:50%;top:-11px;border:5px solid transparent;border-top:6px solid var(--accent);transform:translateX(-50%)}
+  .figures{grid-template-columns:repeat(4,minmax(0,1fr))}
+  td:first-child{white-space:normal}
+}
+@page{size:A4;margin:9mm}
+@media print{
+  :root,:root[data-theme="dark"]{--desk:#fff;--paper:#fff;--ink:#1c2225;--muted:#4a5559;--line:#d3d8d6;--panel:#eef0ee;--accent:#1f5fa8;--accent-soft:#e3ecf7;--warn:#8a5a00;--crit:#b42318;color-scheme:light}
+  body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet{max-width:none;box-shadow:none;padding:0;zoom:.84}
+  header{flex-wrap:nowrap}
+}
+</style>
+
+<article class="sheet">
+  <header>
+    <div>
+      <p class="eyebrow">Team cheat sheet, cloud computing seminar</p>
+      <h1>Cloud-Based Digital Twins</h1>
+      <p class="sub">AI-powered simulation, real-time monitoring and predictive maintenance for three factory motors</p>
+    </div>
+    <div class="team">
+      <b>Yousif Abdulwahab, Ezzaldien Ma'moon,<br>AbdulKhaliq Abdurrahman, Othman Yahya</b><br>
+      Supervised by Dr. Diyar Qader Zeebaree<br>
+      Cybersecurity and Cloud Computing, Technical Engineering, Stage 4
+    </div>
+  </header>
+
+  <p class="lead"><b>The whole thing in three sentences.</b> We made a fake factory with three motors in it. The motors send their readings over the internet to a computer we rented from Amazon. That computer keeps a live copy of each motor, uses AI to guess when each one will break, and shows everything on a website.</p>
+
+  <div class="flow">
+    <h2>How one reading travels <span class="tag">every second, about 4 ms of thinking</span></h2>
+    <ol>
+      <li><strong>Fake factory</strong><br>3 motors send temperature, vibration, speed, current and load</li>
+      <li><strong>AWS IoT Core</strong><br>The secure post office. MQTT over TLS, one certificate per device</li>
+      <li><strong>Twin brain (EC2)</strong><br>One twin per motor. Runs the AI and the alarms</li>
+      <li><strong>InfluxDB</strong><br>Saves every reading with its time, for the history charts</li>
+      <li><strong>Dashboard</strong><br>3D motor, live charts, alarms and buttons in the browser</li>
+    </ol>
+    <p class="note">Buttons such as "Damage a bearing" travel the same road backwards, from the dashboard to the motor.</p>
+  </div>
+
+  <div class="cols">
+    <section>
+      <h2>What is a digital twin?</h2>
+      <p>Think of a car dashboard. It tells you the speed and engine temperature without opening the hood. A digital twin is a much smarter version: a copy of a real machine inside a computer that changes every time the real one changes. Because it always knows the machine's state, you can ask it three questions, which are the three parts of our title.</p>
+      <ul>
+        <li><b>What is happening now?</b> Real-time monitoring.</li>
+        <li><b>When will it break?</b> Predictive maintenance.</li>
+        <li><b>What if I change something?</b> Simulation.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Why factories care</h2>
+      <ul>
+        <li><b>Fix it after it breaks.</b> The production line stops, which costs the most.</li>
+        <li><b>Fix it every 3 months.</b> You throw away parts that were still fine.</li>
+        <li><b>Fix it just before it breaks.</b> Predictive maintenance. This is what we built.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>The fake factory (simulator)</h2>
+      <p><span class="chip ok">Healthy</span> Water pump, new. <span class="chip warn">Warning</span> Conveyor motor, middle-aged. <span class="chip crit">Critical</span> Air compressor, old and close to breaking.</p>
+      <p>The motors follow real physics. More load means more heat. More age means more shaking. More heat makes them wear out faster. One second in the program is one hour of motor life, so months of wear fit in a class demo.</p>
+      <p><b>Why fake?</b> Breaking real motors is expensive and slow. The rest of the system can't tell the difference: a real sensor sending the same message would work with no other changes.</p>
+    </section>
+
+    <section>
+      <h2>The AI</h2>
+      <p><b>The problem.</b> No sensor measures wear. The AI guesses it from clues (shaking, heat, speed), the way a doctor guesses your age from an X-ray.</p>
+      <p><b>How it learned.</b> We ran 300 motors from new until they broke. The AI studied 240 and took its exam on the other 60, which it had never seen.</p>
+      <table>
+        <tr><th>Model</th><th>Question</th><th>Result</th></tr>
+        <tr><td>Wear estimator</td><td>How worn is it?</td><td class="n">R² 0.98</td></tr>
+        <tr><td>Remaining life</td><td>Hours until it breaks?</td><td class="n">±55 h near the end</td></tr>
+        <tr><td>Anomaly detector</td><td>Is it acting weird?</td><td class="n">97% caught, &lt;1% false</td></tr>
+      </table>
+      <p><b>The smart trick (hybrid twin).</b> Physics says what a healthy motor should read right now, and the AI looks at the difference. Healthy shakes 1.8 mm/s, ours shakes 3.5 mm/s, so 1.7 mm/s is extra and suspicious.</p>
+      <p><b>Sudden damage.</b> Each twin compares its motor with its own past day. Wear is slow; a broken bearing jumps within hours. Caught 20/20 bearing faults and 20/20 cooling faults, with 0 false alarms.</p>
+      <p><b>What-if.</b> The twin fast-forwards the physics. At 120% load in a hot room, the compressor breaks in 114 h instead of 971 h.</p>
+    </section>
+
+    <section>
+      <h2>Where it lives: AWS <span class="tag">Frankfurt, eu-central-1</span></h2>
+      <p>"The cloud" means computers in Amazon's building that we rent over the internet.</p>
+      <table>
+        <tr><td>EC2</td><td>The rented computer. Runs the brain, database, website and fake factory.</td></tr>
+        <tr><td>IoT Core</td><td>The post office between the motors and the brain.</td></tr>
+        <tr><td>ECR</td><td>A shelf for our packaged programs. Scans them for security holes.</td></tr>
+        <tr><td>Parameter Store</td><td>A locked safe for passwords and certificates.</td></tr>
+        <tr><td>Systems Manager</td><td>Remote control for the server, so no SSH door is open.</td></tr>
+        <tr><td>IAM</td><td>Permissions. The server gets only the keys it needs.</td></tr>
+      </table>
+      <p>Docker packs each part into a container, so the laptop and the cloud run the exact same thing. In a real factory, the motors would stay in the building and only the twin would live in the cloud.</p>
+    </section>
+
+    <section>
+      <h2>Security</h2>
+      <ul>
+        <li>Every message is encrypted with TLS.</li>
+        <li>Every device has its own certificate, like an ID card.</li>
+        <li>Each device can only do its own job. A stolen certificate can't read the rest, and we cancel just that one.</li>
+        <li>Passwords live in the safe, never in the code. The disk is encrypted.</li>
+        <li>The public link is view-only. Only the presenter link with a secret key can press buttons.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Cost</h2>
+      <p>About <b>$0.25</b> for a 4-hour seminar, about $25 a month if it ran all the time. One script builds everything in about 15 minutes and deletes it in one command.</p>
+    </section>
+
+    <section>
+      <h2>The live demo</h2>
+      <ol>
+        <li>Show the three motors: grey pump, yellow conveyor, red compressor glowing hot.</li>
+        <li>Open the compressor. The AI's guess and the true wear almost overlap.</li>
+        <li>Open the pump, press "Damage a bearing". Within seconds the twin names the fault.</li>
+        <li>Run a what-if at 120% load. The remaining life drops.</li>
+        <li>Press "Perform maintenance". Healthy again, alarm clears.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>If Dr. Diyar asks</h2>
+      <dl class="qa">
+        <dt>Is it a twin or just a simulation?</dt>
+        <dd>A twin stays in sync with live data. Ours updates every second.</dd>
+        <dt>The data is fake. Does it prove anything?</dt>
+        <dd>It proves the method and the cloud design. Next step: real sensors (ESP32) or NASA's turbofan dataset.</dd>
+        <dt>Why the cloud?</dt>
+        <dd>It scales to thousands of machines, stores years of data, works from anywhere, and AWS handles device security.</dd>
+        <dt>How do you know the AI didn't memorize?</dt>
+        <dd>We tested it on 60 whole motors it never saw.</dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="figures">
+    <div><strong>3</strong><span>motors</span></div>
+    <div><strong>1 s</strong><span>= 1 hour of motor life</span></div>
+    <div><strong>300</strong><span>motors run to failure</span></div>
+    <div><strong>60</strong><span>unseen test motors</span></div>
+    <div><strong>0.98</strong><span>R² for wear</span></div>
+    <div><strong>±55 h</strong><span>life error near the end</span></div>
+    <div><strong>20/20</strong><span>sudden faults caught</span></div>
+    <div><strong>$0.25</strong><span>per 4-hour seminar</span></div>
+  </div>
+  <footer>
+    <span>All results come from our own tests on simulated motors.</span>
+    <span>Stack: Python, FastAPI, scikit-learn, MQTT, InfluxDB, React, Three.js, Docker, AWS</span>
+  </footer>
+</article>
